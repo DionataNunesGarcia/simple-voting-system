@@ -1,0 +1,32 @@
+# Dependencies
+/vendor/
+/web/core
+/web/modules/contrib/
+/web/themes/contrib/
+/web/profiles/contrib/
+/web/libraries/
+/web/sites/default/files
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Environment
+.env
+.env.local
+*.local
+
+# Composer
+/composer.phar
+
+# Misc
+*.cache
