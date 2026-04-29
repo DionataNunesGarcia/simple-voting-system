@@ -6,6 +6,8 @@
 /web/profiles/contrib/
 /web/libraries/
 /web/sites/default/files
+web/sites/default/files/
+web/sites/default/settings.local.php
 
 # IDE
 .idea/
@@ -30,3 +32,6 @@ Thumbs.db
 
 # Misc
 *.cache
+
+# Lando
+.lando.local.yml
