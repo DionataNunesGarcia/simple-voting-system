@@ -1,0 +1,10 @@
+uuid: d03ee1cf-1d73-45b9-8ad9-3ca5765dfe07
+langcode: en
+status: true
+dependencies: {  }
+_core:
+  default_config_hash: OjekiQuX9RbVQ2_8jOHBL94RgYLePqX7wpfNGgcQzrk
+id: html_year
+label: 'HTML Year'
+locked: true
+pattern: 'Y'
