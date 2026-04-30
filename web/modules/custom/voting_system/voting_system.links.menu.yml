@@ -1,0 +1,12 @@
+voting_system.admin:
+  title: "Voting System"
+  description: "Manage voting system"
+  route_name: voting_system.admin_page
+  parent: system.admin_structure
+  weight: 100
+
+voting_system.questions:
+  title: "Questions"
+  description: "Manage questions"
+  route_name: entity.voting_question.collection
+  parent: voting_system.admin

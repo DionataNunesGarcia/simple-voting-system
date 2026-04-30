@@ -1,0 +1,8 @@
+services:
+  voting_system.manager:
+    class: Drupal\voting_system\Service\VotingManager
+    arguments: ["@entity_type.manager", "@current_user", "@lock"]
+
+  voting_system.validator:
+    class: Drupal\voting_system\Service\VotingValidator
+    arguments: ["@entity_type.manager", "@current_user"]

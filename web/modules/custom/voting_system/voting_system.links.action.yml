@@ -1,0 +1,5 @@
+voting_system.add_question:
+  route_name: entity.voting_question.add_form
+  title: "Add Question"
+  appears_on:
+    - entity.voting_question.collection

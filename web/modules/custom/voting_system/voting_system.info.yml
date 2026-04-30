@@ -1,0 +1,12 @@
+name: "Voting System"
+type: module
+description: "Custom voting system with admin interface and external API."
+package: Custom
+core_version_requirement: ^11
+dependencies:
+  - drupal:file
+  - drupal:image
+  - drupal:rest
+  - drupal:serialization
+  - drupal:basic_auth
+  - drupal:user

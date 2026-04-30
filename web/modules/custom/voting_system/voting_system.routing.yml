@@ -1,0 +1,83 @@
+# voting_system.routing.yml
+
+voting_system.admin_page:
+  path: "/admin/voting"
+  defaults:
+    _title: "Voting System"
+    _controller: '\Drupal\system\Controller\SystemController::systemAdminMenuBlockPage'
+  requirements:
+    _permission: "administer voting system"
+
+# Admin routes for VotingQuestion entity.
+entity.voting_question.canonical:
+  path: "/admin/voting/question/{voting_question}"
+  defaults:
+    _entity_form: "voting_question.edit"
+    _title: "Voting Question"
+  requirements:
+    _permission: "administer voting system"
+
+entity.voting_question.collection:
+  path: "/admin/voting/questions"
+  defaults:
+    _entity_list: "voting_question"
+    _title: "Voting Questions"
+  requirements:
+    _permission: "administer voting system"
+
+entity.voting_question.add_form:
+  path: "/admin/voting/question/add"
+  defaults:
+    _entity_form: "voting_question.add"
+    _title: "Add Voting Question"
+  requirements:
+    _permission: "administer voting system"
+
+entity.voting_question.edit_form:
+  path: "/admin/voting/question/{voting_question}/edit"
+  defaults:
+    _entity_form: "voting_question.edit"
+    _title: "Edit Voting Question"
+  requirements:
+    _permission: "administer voting system"
+
+entity.voting_question.delete_form:
+  path: "/admin/voting/question/{voting_question}/delete"
+  defaults:
+    _entity_form: "voting_question.delete"
+    _title: "Delete Voting Question"
+  requirements:
+    _permission: "administer voting system"
+
+# API routes.
+voting_system.api.questions:
+  path: "/api/voting/questions"
+  defaults:
+    _controller: '\Drupal\voting_system\Controller\VotingApiController::getQuestions'
+  methods: [GET]
+  requirements:
+    _permission: "access content"
+
+voting_system.api.question:
+  path: "/api/voting/questions/{id}"
+  defaults:
+    _controller: '\Drupal\voting_system\Controller\VotingApiController::getQuestion'
+  methods: [GET]
+  requirements:
+    _permission: "access content"
+
+voting_system.api.vote:
+  path: "/api/voting/vote"
+  defaults:
+    _controller: '\Drupal\voting_system\Controller\VotingApiController::vote'
+  methods: [POST]
+  requirements:
+    _permission: "vote on questions"
+
+voting_system.api.results:
+  path: "/api/voting/results/{id}"
+  defaults:
+    _controller: '\Drupal\voting_system\Controller\VotingApiController::results'
+  methods: [GET]
+  requirements:
+    _permission: "access content"
