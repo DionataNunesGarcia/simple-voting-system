@@ -27,6 +27,14 @@ class VotingQuestionForm extends ContentEntityForm {
       "#weight" => -10,
     ];
 
+    $form["status"] = [
+      "#type" => "checkbox",
+      "#title" => $this->t("Status"),
+      "#description" => $this->t("If checked, the question will be active."),
+      "#default_value" => $entity->get("status")->value,
+      "#weight" => 0,
+    ];
+
     // Add the show_results field.
     $form["show_results"] = [
       "#type" => "checkbox",
