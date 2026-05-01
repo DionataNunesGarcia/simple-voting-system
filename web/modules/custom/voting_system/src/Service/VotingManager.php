@@ -18,12 +18,12 @@ class VotingManager {
     $this->lock = $lock;
   }
 
-  public function registerVote($question_id, $option_id) {
+  public function registerVote($question_id, $option_id, int $uid, string $ip) {
 
-    $lock_id = "vote_{$question_id}_" . $this->currentUser->id();
+    $lock_id = "vote_{$question_id}_{$uid}";
 
     if (!$this->lock->acquire($lock_id, 10)) {
-      throw new \Exception("Vote in progress for question {$question_id} by user {$this->currentUser->id()}");
+      throw new \Exception("Vote in progress for question {$question_id} by user {$uid}");
     }
 
     try {
@@ -33,7 +33,8 @@ class VotingManager {
       $vote = $storage->create([
         'question_id' => $question_id,
         'option_id' => $option_id,
-        'user_id' => $this->currentUser->id(),
+        'user_id' => $uid,
+        'ip_address' => $ip,
       ]);
 
       $vote->save();

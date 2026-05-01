@@ -21,7 +21,7 @@ use Drupal\Core\Entity\EntityChangedTrait;
  *     "label" = "title",
  *   },
  *   handlers = {
- *     "access" = "Drupal\Core\Entity\EntityAccessControlHandler",
+ *     "access" = "Drupal\voting_system\Access\VotingAccessControlHandler",
  *     "list_builder" = "Drupal\voting_system\VotingQuestionListBuilder",
  *     "form" = {
  *       "default" = "Drupal\voting_system\Form\VotingQuestionForm",
