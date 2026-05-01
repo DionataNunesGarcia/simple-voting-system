@@ -27,8 +27,18 @@ A voting system developed in Drupal 11, designed with a _Headless-like_ architec
    lando composer install
    ```
 
-3. **Import the database (optional):**
-   If you need a pre-populated database with sample data:
+3. **Import the complete project (database + files):**
+   If you have the `assets/files.zip` file with the full project dump:
+
+   ```bash
+   unzip -o assets/files.zip -d web/sites/default/
+   lando db-import assets/db/dump.sql
+   lando drush cr
+   ```
+
+   This will extract the `files/` folder to `web/sites/default/files/` (Drupal's file directory) and import the database.
+
+   **Or import only the database (if you already have the project files):**
 
    ```bash
    lando db-import assets/db/dump.sql
@@ -42,7 +52,7 @@ A voting system developed in Drupal 11, designed with a _Headless-like_ architec
    lando drush cr
    ```
 
-4. **Access the Environments:**
+5. **Access the Environments:**
    - **Voting Frontend:** [https://simple-voting-system.lndo.site/vote](https://simple-voting-system.lndo.site/vote)
    - **Administrative Panel:** [https://simple-voting-system.lndo.site/user/login](https://simple-voting-system.lndo.site/user/login) (Questions and Options Management)
 
