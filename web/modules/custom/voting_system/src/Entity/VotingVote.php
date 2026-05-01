@@ -5,24 +5,25 @@ namespace Drupal\voting_system\Entity;
 use Drupal\Core\Entity\ContentEntityBase;
 use Drupal\Core\Entity\EntityTypeInterface;
 use Drupal\Core\Field\BaseFieldDefinition;
+use Drupal\Core\Entity\Attribute\ContentEntityType;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 
 /**
  * Defines the Voting Vote entity.
- *
- * @ContentEntityType(
- *   id = "voting_vote",
- *   label = @Translation("Voting Vote"),
- *   base_table = "voting_vote",
- *   admin_permission = "administer voting system",
- *   entity_keys = {
- *     "id" = "id",
- *     "uuid" = "uuid",
- *   },
- *   constraints = {
- *     "VotingVoteUnique" = "Drupal\voting_system\Plugin\Validation\Constraint\VotingVoteUniqueConstraint"
- *   }
- * )
  */
+#[ContentEntityType(
+  id: "voting_vote",
+  label: new TranslatableMarkup("Voting Vote"),
+  base_table: "voting_vote",
+  admin_permission: "administer voting system",
+  constraints: [
+    "VotingVoteUnique" => [],
+  ],
+  entity_keys: [
+    "id" => "id",
+    "uuid" => "uuid",
+  ]
+)]
 class VotingVote extends ContentEntityBase {
 
   public static function baseFieldDefinitions(EntityTypeInterface $entity_type) {

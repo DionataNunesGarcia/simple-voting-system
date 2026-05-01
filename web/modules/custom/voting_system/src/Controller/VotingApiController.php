@@ -10,21 +10,24 @@ use Drupal\Core\Controller\ControllerBase;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Drupal\voting_system\Service\VotingManager;
 use Drupal\voting_system\Service\VotingValidator;
-use Drupal\Core\Database\Connection;
+use Drupal\voting_system\Repository\VotingResultsRepository;
+use Drupal\voting_system\Normalizer\VotingApiNormalizer;
 
 class VotingApiController extends ControllerBase {
 
   public function __construct(
     protected VotingManager $manager,
     protected VotingValidator $validator,
-    protected Connection $database
+    protected VotingResultsRepository $repository,
+    protected VotingApiNormalizer $normalizer
   ) {}
 
   public static function create(ContainerInterface $container) {
     return new static(
       $container->get('voting_system.manager'),
       $container->get('voting_system.validator'),
-      $container->get('database')
+      $container->get('voting_system.repository.results'),
+      $container->get('voting_system.normalizer.api')
     );
   }
 
@@ -32,21 +35,16 @@ class VotingApiController extends ControllerBase {
     $storage = $this->entityTypeManager()->getStorage('voting_question');
     $questions = $storage->loadByProperties(['status' => 1]);
 
-    $data = [];
     $cache_metadata = new CacheableMetadata();
     $cache_metadata->addCacheTags(['voting_question_list', 'voting_option_list']);
 
+    $options_count_map = [];
     foreach ($questions as $question) {
-      $total_options = count($this->entityTypeManager()->getStorage('voting_option')->loadByProperties(['question_id' => $question->id()]));
-      $data[] = [
-        'id' => $question->id(),
-        'title' => $question->get('title')->value,
-        'options_count' => $total_options,
-        'show_results' => $question->get('show_results')->value,
-        'status' => $question->get('status')->value,
-      ];
+      $options_count_map[$question->id()] = count($this->entityTypeManager()->getStorage('voting_option')->loadByProperties(['question_id' => $question->id()]));
       $cache_metadata->addCacheableDependency($question);
     }
+
+    $data = $this->normalizer->normalizeQuestionList($questions, $options_count_map);
 
     $response = new CacheableJsonResponse([
       'status' => 'success',
@@ -78,36 +76,24 @@ class VotingApiController extends ControllerBase {
       ->getStorage('voting_option')
       ->loadByProperties(['question_id' => $id]);
 
-    $options_data = [];
     $cache_metadata = new CacheableMetadata();
     $cache_metadata->addCacheableDependency($question);
     $cache_metadata->addCacheTags(['voting_option_list']);
     $cache_metadata->addCacheContexts(['user', 'session', 'ip']);
 
     foreach ($options as $option) {
-      $img_url = '';
+      $cache_metadata->addCacheableDependency($option);
       if (!$option->get('image')->isEmpty() && $option->get('image')->entity) {
-        $img_url = \Drupal::service('file_url_generator')->generateAbsoluteString($option->get('image')->entity->getFileUri());
         $cache_metadata->addCacheableDependency($option->get('image')->entity);
       }
-      $options_data[] = [
-        'id' => $option->id(),
-        'title' => $option->get('title')->value,
-        'description' => $option->get('description')->value,
-        'image_url' => $img_url,
-      ];
-      $cache_metadata->addCacheableDependency($option);
     }
+
+    $has_voted = $this->validator->hasUserVoted($question->id());
+    $data = $this->normalizer->normalizeQuestion($question, $options, $has_voted);
 
     $response = new CacheableJsonResponse([
       'status' => 'success',
-      'data' => [
-        'id' => $question->id(),
-        'title' => $question->get('title')->value,
-        'show_results' => (bool) $question->get('show_results')->value,
-        'has_voted' => $this->validator->hasUserVoted($question->id()),
-        'options' => $options_data,
-      ],
+      'data' => $data,
     ]);
     $response->addCacheableDependency($cache_metadata);
 
@@ -156,6 +142,15 @@ class VotingApiController extends ControllerBase {
       return new JsonResponse([
         'status' => 'error',
         'message' => 'You have already voted for this question'
+      ], 400);
+    }
+
+    // Validate if the option actually belongs to the question!
+    $option = $this->entityTypeManager()->getStorage('voting_option')->load($option_id);
+    if (!$option || $option->get('question_id')->target_id != $question_id) {
+      return new JsonResponse([
+        'status' => 'error',
+        'message' => 'Invalid option for this question.'
       ], 400);
     }
 
@@ -221,30 +216,7 @@ class VotingApiController extends ControllerBase {
       return $response;
     }
 
-    $options = $this->entityTypeManager()->getStorage('voting_option')->loadByProperties(['question_id' => $id]);
-    $option_titles = [];
-    foreach ($options as $opt) {
-      $option_titles[$opt->id()] = $opt->label();
-    }
-
-    $connection = $this->database;
-
-    $query = $connection->select('voting_vote', 'vv');
-    $query->fields('vv', ['option_id']);
-    $query->condition('vv.question_id', $id);
-    $query->addExpression('COUNT(vv.option_id)', 'total');
-    $query->groupBy('vv.option_id');
-
-    $db_results = $query->execute()->fetchAll();
-
-    $results_data = [];
-    foreach ($db_results as $row) {
-      $results_data[] = [
-        'option_id' => $row->option_id,
-        'title' => $option_titles[$row->option_id] ?? 'Unknown',
-        'total' => (int) $row->total,
-      ];
-    }
+    $results_data = $this->repository->getResults($id);
 
     $response = new CacheableJsonResponse([
       'status' => 'success',

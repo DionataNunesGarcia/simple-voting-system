@@ -1,8 +1,22 @@
 services:
   voting_system.manager:
     class: Drupal\voting_system\Service\VotingManager
-    arguments: ["@entity_type.manager", "@current_user", "@lock", "@cache_tags.invalidator"]
+    arguments:
+      [
+        "@entity_type.manager",
+        "@current_user",
+        "@lock",
+        "@cache_tags.invalidator",
+      ]
 
   voting_system.validator:
     class: Drupal\voting_system\Service\VotingValidator
     arguments: ["@database", "@current_user"]
+
+  voting_system.repository.results:
+    class: Drupal\voting_system\Repository\VotingResultsRepository
+    arguments: ["@database", "@entity_type.manager"]
+
+  voting_system.normalizer.api:
+    class: Drupal\voting_system\Normalizer\VotingApiNormalizer
+    arguments: ["@file_url_generator"]
