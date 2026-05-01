@@ -17,6 +17,7 @@ module:
   dblog: 0
   dynamic_page_cache: 0
   editor: 0
+  entity_update: 0
   field: 0
   field_ui: 0
   file: 0
@@ -45,10 +46,12 @@ module:
   update: 0
   user: 0
   views_ui: 0
+  voting_system: 0
   pathauto: 1
   views: 10
   standard: 1000
 theme:
   olivero: 0
   claro: 0
+  voting_theme: 0
 profile: standard

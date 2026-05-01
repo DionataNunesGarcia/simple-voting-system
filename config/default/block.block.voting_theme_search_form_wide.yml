@@ -1,0 +1,23 @@
+uuid: 515e1058-29fd-40e7-b488-97480cc5bd60
+langcode: en
+status: false
+dependencies:
+  module:
+    - search
+  theme:
+    - voting_theme
+_core:
+  default_config_hash: pbbed0hdqGDF-_QWVVTWRAwgDIotFuAvWH5mWUZu0fA
+id: voting_theme_search_form_wide
+theme: voting_theme
+region: content
+weight: -5
+provider: null
+plugin: search_form_block
+settings:
+  id: search_form_block
+  label: 'Search form (wide)'
+  label_display: '0'
+  provider: search
+  page_id: null
+visibility: {  }

@@ -7,11 +7,12 @@ use Symfony\Component\Validator\ConstraintValidator;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Session\AccountProxyInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
+use Drupal\Core\DependencyInjection\ContainerInjectionInterface;
 
 /**
  * Validates the VotingVoteUnique constraint.
  */
-class VotingVoteUniqueConstraintValidator extends ConstraintValidator {
+class VotingVoteUniqueConstraintValidator extends ConstraintValidator implements ContainerInjectionInterface {
 
   /**
    * The entity type manager.

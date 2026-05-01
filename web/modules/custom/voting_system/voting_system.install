@@ -1,0 +1,10 @@
+<?php
+
+/**
+ * Implements hook_install().
+ */
+function voting_system_install() {
+  \Drupal::configFactory()->getEditable('voting_system.settings')
+    ->set('enabled', TRUE)
+    ->save();
+}

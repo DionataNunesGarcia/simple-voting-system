@@ -6,75 +6,90 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Drupal\Core\Controller\ControllerBase;
 use Symfony\Component\DependencyInjection\ContainerInterface;
-use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\voting_system\Service\VotingManager;
 use Drupal\voting_system\Service\VotingValidator;
+use Drupal\Core\Database\Connection;
 
 class VotingApiController extends ControllerBase {
 
-  protected $entityTypeManager;
-  protected $manager;
-  protected $validator;
-
-  public function __construct(EntityTypeManagerInterface $entityTypeManager, VotingManager $manager, VotingValidator $validator) {
-    $this->entityTypeManager = $entityTypeManager;
-    $this->manager = $manager;
-    $this->validator = $validator;
-  }
+  public function __construct(
+    protected VotingManager $manager,
+    protected VotingValidator $validator,
+    protected Connection $database
+  ) {}
 
   public static function create(ContainerInterface $container) {
     return new static(
-      $container->get('entity_type.manager'),
       $container->get('voting_system.manager'),
-      $container->get('voting_system.validator')
+      $container->get('voting_system.validator'),
+      $container->get('database')
     );
   }
 
   public function getQuestions() {
-    $storage = $this->entityTypeManager->getStorage('voting_question');
-    $questions = $storage->loadMultiple();
+    $storage = $this->entityTypeManager()->getStorage('voting_question');
+    $questions = $storage->loadByProperties(['status' => 1]);
 
     $data = [];
 
     foreach ($questions as $question) {
+      $total_options = count($this->entityTypeManager()->getStorage('voting_option')->loadByProperties(['question_id' => $question->id()]));
       $data[] = [
         'id' => $question->id(),
         'title' => $question->get('title')->value,
+        'options_count' => $total_options,
+        'show_results' => $question->get('show_results')->value,
+        'status' => $question->get('status')->value,
       ];
     }
 
-    return new JsonResponse($data);
+    return new JsonResponse([
+      'status' => 'success',
+      'data' => $data,
+    ]);
   }
 
   public function getQuestion($id) {
 
-    $question = $this->entityTypeManager
+    $question = $this->entityTypeManager()
       ->getStorage('voting_question')
       ->load($id);
 
-    if (!$question) {
-      return new JsonResponse(['error' => 'Not found'], 404);
+    if (!$question || !$question->get('status')->value) {
+      return new JsonResponse([
+        'status' => 'error',
+        'message' => 'Question not found'
+      ], 404);
     }
 
-    $options = $this->entityTypeManager
+    $options = $this->entityTypeManager()
       ->getStorage('voting_option')
       ->loadByProperties(['question_id' => $id]);
 
     $options_data = [];
 
     foreach ($options as $option) {
+      $img_url = '';
+      if (!$option->get('image')->isEmpty() && $option->get('image')->entity) {
+        $img_url = \Drupal::service('file_url_generator')->generateAbsoluteString($option->get('image')->entity->getFileUri());
+      }
       $options_data[] = [
         'id' => $option->id(),
         'title' => $option->get('title')->value,
         'description' => $option->get('description')->value,
-        // Add image URL if image field is properly handled.
+        'image_url' => $img_url,
       ];
     }
 
     return new JsonResponse([
-      'id' => $question->id(),
-      'title' => $question->get('title')->value,
-      'options' => $options_data,
+      'status' => 'success',
+      'data' => [
+        'id' => $question->id(),
+        'title' => $question->get('title')->value,
+        'show_results' => (bool) $question->get('show_results')->value,
+        'has_voted' => $this->validator->hasUserVoted($question->id()),
+        'options' => $options_data,
+      ],
     ]);
   }
 
@@ -83,7 +98,10 @@ class VotingApiController extends ControllerBase {
     $data = json_decode($request->getContent(), TRUE);
 
     if (!isset($data['question_id']) || !isset($data['option_id'])) {
-      return new JsonResponse(['error' => 'Missing question_id or option_id'], 400);
+      return new JsonResponse([
+        'status' => 'error',
+        'message' => 'Missing question_id or option_id'
+      ], 400);
     }
 
     $question_id = $data['question_id'];
@@ -92,52 +110,90 @@ class VotingApiController extends ControllerBase {
     // Check if voting is generally enabled.
     $config = $this->config('voting_system.settings');
     if (!$config->get('enabled')) {
-      return new JsonResponse(['error' => 'Voting system is currently disabled'], 403);
+      return new JsonResponse([
+        'status' => 'error',
+        'message' => 'Voting system is currently disabled'
+      ], 403);
     }
 
     // Check if user has already voted for this question.
     if ($this->validator->hasUserVoted($question_id)) {
-      return new JsonResponse(['error' => 'You have already voted for this question'], 400);
+      return new JsonResponse([
+        'status' => 'error',
+        'message' => 'You have already voted for this question'
+      ], 400);
     }
 
     try {
       $this->manager->registerVote(
         $question_id,
-        $option_id
+        $option_id,
+        (int) $this->currentUser()->id(),
+        $request->getClientIp()
       );
     } catch (\Exception $e) {
-      return new JsonResponse(['error' => $e->getMessage()], 500);
+      return new JsonResponse([
+        'status' => 'error',
+        'message' => $e->getMessage()
+      ], 500);
     }
 
-    return new JsonResponse(['status' => 'ok']);
+    return new JsonResponse([
+      'status' => 'success',
+      'message' => 'Vote registered successfully'
+    ]);
   }
 
   public function results($id) {
 
-    $question = $this->entityTypeManager
+    $question = $this->entityTypeManager()
       ->getStorage('voting_question')
       ->load($id);
 
-    if (!$question) {
-      return new JsonResponse(['error' => 'Question not found'], 404);
+    if (!$question || !$question->get('status')->value) {
+      return new JsonResponse([
+        'status' => 'error',
+        'message' => 'Question not found'
+      ], 404);
     }
 
     // Check if results should be shown for this question.
     if (!$question->get('show_results')->value) {
-      return new JsonResponse(['error' => 'Results are not allowed to be displayed for this question'], 403);
+      return new JsonResponse([
+        'status' => 'error',
+        'message' => 'Results are not allowed to be displayed for this question'
+      ], 403);
     }
 
-    $connection = \Drupal::database();
+    $options = $this->entityTypeManager()->getStorage('voting_option')->loadByProperties(['question_id' => $id]);
+    $option_titles = [];
+    foreach ($options as $opt) {
+      $option_titles[$opt->id()] = $opt->label();
+    }
 
-    $query = $connection->select('voting_vote', 'v');
-    $query->fields('v', ['option_id']);
-    $query->condition('question_id', $id);
-    $query->addExpression('COUNT(option_id)', 'total');
-    $query->groupBy('option_id');
+    $connection = $this->database;
 
-    $results = $query->execute()->fetchAll();
+    $query = $connection->select('voting_vote', 'vv');
+    $query->fields('vv', ['option_id']);
+    $query->condition('vv.question_id', $id);
+    $query->addExpression('COUNT(vv.option_id)', 'total');
+    $query->groupBy('vv.option_id');
 
-    return new JsonResponse($results);
+    $db_results = $query->execute()->fetchAll();
+
+    $results_data = [];
+    foreach ($db_results as $row) {
+      $results_data[] = [
+        'option_id' => $row->option_id,
+        'title' => $option_titles[$row->option_id] ?? 'Unknown',
+        'total' => (int) $row->total,
+      ];
+    }
+
+    return new JsonResponse([
+      'status' => 'success',
+      'data' => $results_data,
+    ]);
   }
 
 }

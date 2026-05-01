@@ -1,0 +1,22 @@
+uuid: c4a6538b-6e72-436c-9b5b-ab2a98c34f75
+langcode: en
+status: false
+dependencies:
+  module:
+    - system
+  theme:
+    - voting_theme
+_core:
+  default_config_hash: VhBzWb7lMRtIOg9G7VSw_0uopi-7zXeHq4vXqqV1HFE
+id: voting_theme_breadcrumbs
+theme: voting_theme
+region: content
+weight: 0
+provider: null
+plugin: system_breadcrumb_block
+settings:
+  id: system_breadcrumb_block
+  label: Breadcrumbs
+  label_display: '0'
+  provider: system
+visibility: {  }

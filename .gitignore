@@ -35,3 +35,12 @@ Thumbs.db
 
 # Lando
 .lando.local.yml
+
+# SQL, Gzip and Zip files
+*.sql
+*.gz
+*.zip
+
+!assets/db/*.sql
+!assets/db/*.gz
+!assets/db/*.zip

@@ -1,0 +1,22 @@
+uuid: b4a98929-57d0-4c4e-b340-f23826c76c77
+langcode: en
+status: true
+dependencies:
+  module:
+    - system
+  theme:
+    - voting_theme
+_core:
+  default_config_hash: erQSEZF2XUjNmgTl0uNRBzmg18ZGXwUcw2FhApoeuHk
+id: voting_theme_content
+theme: voting_theme
+region: content
+weight: 0
+provider: null
+plugin: system_main_block
+settings:
+  id: system_main_block
+  label: 'Main page content'
+  label_display: '0'
+  provider: system
+visibility: {  }

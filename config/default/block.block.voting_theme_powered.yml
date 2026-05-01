@@ -1,0 +1,22 @@
+uuid: f7abb700-9a8e-4ad1-a2f8-6e9fba98707d
+langcode: en
+status: false
+dependencies:
+  module:
+    - system
+  theme:
+    - voting_theme
+_core:
+  default_config_hash: eYL19CLDyinGTWYQfBD1DswWzglEotE_kHnHx3AxTXM
+id: voting_theme_powered
+theme: voting_theme
+region: content
+weight: 0
+provider: null
+plugin: system_powered_by_block
+settings:
+  id: system_powered_by_block
+  label: 'Powered by Drupal'
+  label_display: '0'
+  provider: system
+visibility: {  }

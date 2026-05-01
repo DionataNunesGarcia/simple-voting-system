@@ -47,6 +47,10 @@ class VotingVote extends ContentEntityBase {
       ->setSetting('target_type', 'user')
       ->setRequired(TRUE);
 
+    $fields['ip_address'] = BaseFieldDefinition::create('string')
+      ->setLabel(t('IP Address'))
+      ->setRequired(TRUE);
+
     $fields['created'] = BaseFieldDefinition::create('created')
       ->setLabel(t('Created'))
       ->setDescription(t('The time that the vote was created.'));

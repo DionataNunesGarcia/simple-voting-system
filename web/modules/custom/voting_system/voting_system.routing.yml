@@ -8,6 +8,14 @@ voting_system.admin_page:
   requirements:
     _permission: "administer voting system"
 
+voting_system.settings_form:
+  path: "/admin/voting/voting-system"
+  defaults:
+    _form: '\Drupal\voting_system\Form\VotingSettingsForm'
+    _title: "Voting System Settings"
+  requirements:
+    _permission: "administer voting system"
+
 # Admin routes for VotingQuestion entity.
 entity.voting_question.canonical:
   path: "/admin/voting/question/{voting_question}"
@@ -81,3 +89,20 @@ voting_system.api.results:
   methods: [GET]
   requirements:
     _permission: "access content"
+
+# External application routes.
+voting_system.list:
+  path: "/vote"
+  defaults:
+    _controller: '\Drupal\voting_system\Controller\VotingCmsController::list'
+    _title: "Votações"
+  requirements:
+    _permission: "access content"
+
+voting_system.vote:
+  path: "/vote/{question_id}"
+  defaults:
+    _controller: '\Drupal\voting_system\Controller\VotingCmsController::vote'
+    _title: "Votar"
+  requirements:
+    _user_is_logged_in: "TRUE"
