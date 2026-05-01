@@ -1,0 +1,8 @@
+cms_app:
+  version: 1.x
+  js:
+    js/voting_cms.js: {}
+  dependencies:
+    - core/jquery
+    - core/drupal
+    - core/drupalSettings

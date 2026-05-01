@@ -5,4 +5,4 @@ services:
 
   voting_system.validator:
     class: Drupal\voting_system\Service\VotingValidator
-    arguments: ["@entity_type.manager", "@current_user"]
+    arguments: ["@database", "@current_user"]

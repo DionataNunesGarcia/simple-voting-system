@@ -1,1 +1,12 @@
 <?php
+
+/**
+ * Implements hook_theme().
+ */
+function voting_system_theme(): array {
+  return [
+    'page__voting__list' => ['base hook' => 'page'],
+    'voting_list_page' => ['variables' => []],
+    'voting_question_page' => ['variables' => ['question_id' => NULL]],
+  ];
+}

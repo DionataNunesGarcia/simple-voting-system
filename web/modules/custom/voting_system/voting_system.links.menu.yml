@@ -10,3 +10,10 @@ voting_system.questions:
   description: "Manage questions"
   route_name: entity.voting_question.collection
   parent: voting_system.admin
+
+voting_system.settings_form:
+  title: "Voting Settings"
+  description: "Configure the voting system"
+  route_name: voting_system.settings_form
+  parent: voting_system.admin
+  weight: 10

@@ -1,0 +1,5 @@
+services:
+  voting_system.commands:
+    class: Drupal\voting_system\Commands\VotingCommands
+    tags:
+      - { name: drush.command }
