@@ -54,7 +54,7 @@ class VotingVoteUniqueConstraintValidator extends ConstraintValidator implements
   /**
    * {@inheritdoc}
    */
-  public function validate($entity, Constraint $constraint) {
+  public function validate(mixed $entity, Constraint $constraint): void {
     /** @var \Drupal\voting_system\Entity\VotingVote $entity */
     if (!isset($entity)) {
       return;
@@ -70,6 +70,7 @@ class VotingVoteUniqueConstraintValidator extends ConstraintValidator implements
     }
 
     $query = $this->entityTypeManager->getStorage('voting_vote')->getQuery()
+      ->accessCheck(FALSE)
       ->condition('question_id', $question_id)
       ->condition('user_id', $user_id)
       ->range(0, 1);
