@@ -4,6 +4,8 @@ namespace Drupal\voting_system\Controller;
 
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Drupal\Core\Cache\CacheableJsonResponse;
+use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Controller\ControllerBase;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Drupal\voting_system\Service\VotingManager;
@@ -31,6 +33,8 @@ class VotingApiController extends ControllerBase {
     $questions = $storage->loadByProperties(['status' => 1]);
 
     $data = [];
+    $cache_metadata = new CacheableMetadata();
+    $cache_metadata->addCacheTags(['voting_question_list', 'voting_option_list']);
 
     foreach ($questions as $question) {
       $total_options = count($this->entityTypeManager()->getStorage('voting_option')->loadByProperties(['question_id' => $question->id()]));
@@ -41,12 +45,16 @@ class VotingApiController extends ControllerBase {
         'show_results' => $question->get('show_results')->value,
         'status' => $question->get('status')->value,
       ];
+      $cache_metadata->addCacheableDependency($question);
     }
 
-    return new JsonResponse([
+    $response = new CacheableJsonResponse([
       'status' => 'success',
       'data' => $data,
     ]);
+    $response->addCacheableDependency($cache_metadata);
+
+    return $response;
   }
 
   public function getQuestion($id) {
@@ -56,10 +64,14 @@ class VotingApiController extends ControllerBase {
       ->load($id);
 
     if (!$question || !$question->get('status')->value) {
-      return new JsonResponse([
+      $response = new CacheableJsonResponse([
         'status' => 'error',
         'message' => 'Question not found'
       ], 404);
+      if ($question) {
+        $response->addCacheableDependency($question);
+      }
+      return $response;
     }
 
     $options = $this->entityTypeManager()
@@ -67,11 +79,16 @@ class VotingApiController extends ControllerBase {
       ->loadByProperties(['question_id' => $id]);
 
     $options_data = [];
+    $cache_metadata = new CacheableMetadata();
+    $cache_metadata->addCacheableDependency($question);
+    $cache_metadata->addCacheTags(['voting_option_list']);
+    $cache_metadata->addCacheContexts(['user', 'session', 'ip']);
 
     foreach ($options as $option) {
       $img_url = '';
       if (!$option->get('image')->isEmpty() && $option->get('image')->entity) {
         $img_url = \Drupal::service('file_url_generator')->generateAbsoluteString($option->get('image')->entity->getFileUri());
+        $cache_metadata->addCacheableDependency($option->get('image')->entity);
       }
       $options_data[] = [
         'id' => $option->id(),
@@ -79,9 +96,10 @@ class VotingApiController extends ControllerBase {
         'description' => $option->get('description')->value,
         'image_url' => $img_url,
       ];
+      $cache_metadata->addCacheableDependency($option);
     }
 
-    return new JsonResponse([
+    $response = new CacheableJsonResponse([
       'status' => 'success',
       'data' => [
         'id' => $question->id(),
@@ -91,6 +109,9 @@ class VotingApiController extends ControllerBase {
         'options' => $options_data,
       ],
     ]);
+    $response->addCacheableDependency($cache_metadata);
+
+    return $response;
   }
 
   public function vote(Request $request) {
@@ -106,6 +127,20 @@ class VotingApiController extends ControllerBase {
 
     $question_id = $data['question_id'];
     $option_id = $data['option_id'];
+
+    $client_ip = $request->getClientIp();
+    $flood = \Drupal::flood();
+
+    // Flood control: Limite de 5 tentativas por IP a cada 1 minuto (60 segundos).
+    if (!$flood->isAllowed('voting_system.vote', 5, 60, $client_ip)) {
+      \Drupal::logger('voting_system')->warning('Flood control bloqueou múltiplas tentativas de voto do IP @ip.', [
+        '@ip' => $client_ip,
+      ]);
+      return new JsonResponse([
+        'status' => 'error',
+        'message' => 'You are voting too fast. Please wait a minute.'
+      ], 429);
+    }
 
     // Check if voting is generally enabled.
     $config = $this->config('voting_system.settings');
@@ -129,12 +164,27 @@ class VotingApiController extends ControllerBase {
         $question_id,
         $option_id,
         (int) $this->currentUser()->id(),
-        $request->getClientIp()
+        $client_ip
       );
+      
+      // Registra a ação no Flood Control
+      $flood->register('voting_system.vote', 60, $client_ip);
+
+      // Log de sucesso
+      \Drupal::logger('voting_system')->info('Voto registrado com sucesso na pergunta @q pelo IP @ip.', [
+        '@q' => $question_id,
+        '@ip' => $client_ip,
+      ]);
+
     } catch (\Exception $e) {
+      // Log estruturado de erro
+      \Drupal::logger('voting_system')->error('Falha crítica ao registrar voto: @msg', [
+        '@msg' => $e->getMessage()
+      ]);
+      
       return new JsonResponse([
         'status' => 'error',
-        'message' => $e->getMessage()
+        'message' => 'An internal error occurred. Please try again later.'
       ], 500);
     }
 
@@ -151,18 +201,24 @@ class VotingApiController extends ControllerBase {
       ->load($id);
 
     if (!$question || !$question->get('status')->value) {
-      return new JsonResponse([
+      $response = new CacheableJsonResponse([
         'status' => 'error',
         'message' => 'Question not found'
       ], 404);
+      if ($question) {
+        $response->addCacheableDependency($question);
+      }
+      return $response;
     }
 
     // Check if results should be shown for this question.
     if (!$question->get('show_results')->value) {
-      return new JsonResponse([
+      $response = new CacheableJsonResponse([
         'status' => 'error',
         'message' => 'Results are not allowed to be displayed for this question'
       ], 403);
+      $response->addCacheableDependency($question);
+      return $response;
     }
 
     $options = $this->entityTypeManager()->getStorage('voting_option')->loadByProperties(['question_id' => $id]);
@@ -190,10 +246,17 @@ class VotingApiController extends ControllerBase {
       ];
     }
 
-    return new JsonResponse([
+    $response = new CacheableJsonResponse([
       'status' => 'success',
       'data' => $results_data,
     ]);
+
+    $cache_metadata = new CacheableMetadata();
+    $cache_metadata->addCacheableDependency($question);
+    $cache_metadata->addCacheTags(['voting_question:' . $id . ':results']);
+    $response->addCacheableDependency($cache_metadata);
+
+    return $response;
   }
 
 }
