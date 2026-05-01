@@ -1,0 +1,22 @@
+uuid: c73a7c35-28e7-45b3-84b3-3610746c19f7
+langcode: en
+status: false
+dependencies:
+  module:
+    - help
+  theme:
+    - voting_theme
+_core:
+  default_config_hash: VfPFqqxfkomud5CO8DUijw85QIl9GIxh_nIxLOYESxg
+id: voting_theme_help
+theme: voting_theme
+region: content
+weight: 0
+provider: null
+plugin: help_block
+settings:
+  id: help_block
+  label: Help
+  label_display: '0'
+  provider: help
+visibility: {  }

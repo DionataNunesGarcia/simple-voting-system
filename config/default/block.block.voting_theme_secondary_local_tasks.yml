@@ -1,0 +1,22 @@
+uuid: 485b5980-402a-417b-930d-b5f2358c8332
+langcode: en
+status: false
+dependencies:
+  theme:
+    - voting_theme
+_core:
+  default_config_hash: ydSxdq7R66I8UMC460rOzlfzvlUL4VRbdwc6z9DWaUI
+id: voting_theme_secondary_local_tasks
+theme: voting_theme
+region: content
+weight: -2
+provider: null
+plugin: local_tasks_block
+settings:
+  id: local_tasks_block
+  label: 'Secondary tabs'
+  label_display: '0'
+  provider: core
+  primary: false
+  secondary: true
+visibility: {  }
