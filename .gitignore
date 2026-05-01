@@ -44,3 +44,5 @@ Thumbs.db
 !assets/db/*.sql
 !assets/db/*.gz
 !assets/db/*.zip
+
+!assets/files.zip

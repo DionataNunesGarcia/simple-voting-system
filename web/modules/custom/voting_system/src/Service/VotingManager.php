@@ -5,17 +5,20 @@ namespace Drupal\voting_system\Service;
 use Drupal\Core\Lock\LockBackendInterface;
 use Drupal\Core\Session\AccountProxyInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Core\Cache\CacheTagsInvalidatorInterface;
 
 class VotingManager {
 
   protected $entityTypeManager;
   protected $currentUser;
   protected $lock;
+  protected $cacheTagsInvalidator;
 
-  public function __construct(EntityTypeManagerInterface $entityTypeManager, AccountProxyInterface $currentUser, LockBackendInterface $lock) {
+  public function __construct(EntityTypeManagerInterface $entityTypeManager, AccountProxyInterface $currentUser, LockBackendInterface $lock, CacheTagsInvalidatorInterface $cacheTagsInvalidator) {
     $this->entityTypeManager = $entityTypeManager;
     $this->currentUser = $currentUser;
     $this->lock = $lock;
+    $this->cacheTagsInvalidator = $cacheTagsInvalidator;
   }
 
   public function registerVote($question_id, $option_id, int $uid, string $ip) {
@@ -38,6 +41,9 @@ class VotingManager {
       ]);
 
       $vote->save();
+
+      // Invalidate cache tags for the results of this question.
+      $this->cacheTagsInvalidator->invalidateTags(['voting_question:' . $question_id . ':results']);
 
     } finally {
       $this->lock->release($lock_id);

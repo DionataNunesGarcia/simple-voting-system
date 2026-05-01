@@ -1,10 +1,25 @@
 {
 	"info": {
 		"_postman_id": "e2270afe-3bb1-4701-9dfd-3edf2c8f6f18",
-		"name": "Voting System API",
-		"description": "Collection para testar a API do sistema de votação Drupal.",
+		"name": "Voting System API (with Cache & Rate Limit)",
+		"description": "Collection para testar a API Headless do sistema de votação Drupal.\n\nRecursos incluídos:\n- Autenticação Basic Auth pré-configurada para as rotas restritas.\n- Suporte a Drupal Cache API (Verifique os headers X-Drupal-Dynamic-Cache para HIT/MISS)\n- Rate Limiting / Flood Control (Retorna 429 Too Many Requests após 5 tentativas de voto por IP)",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
 		"_exporter_id": "6078558"
+	},
+	"auth": {
+		"type": "basic",
+		"basic": [
+			{
+				"key": "password",
+				"value": "admin",
+				"type": "string"
+			},
+			{
+				"key": "username",
+				"value": "admin",
+				"type": "string"
+			}
+		]
 	},
 	"item": [
 		{
