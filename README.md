@@ -27,7 +27,14 @@ A voting system developed in Drupal 11, designed with a _Headless-like_ architec
    lando composer install
    ```
 
-3. **Update the database and clear caches:**
+3. **Import the database (optional):**
+   If you need a pre-populated database with sample data:
+
+   ```bash
+   lando db-import assets/db/dump.sql
+   ```
+
+4. **Update the database and clear caches:**
    Ensure all configurations are up to date:
 
    ```bash
