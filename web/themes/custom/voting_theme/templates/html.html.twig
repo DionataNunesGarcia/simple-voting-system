@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html{{ html_attributes }}>
+  <head>
+    <head-placeholder token="{{ placeholder_token }}">
+    <title>{{ head_title|safe_join(' | ') }}</title>
+    <css-placeholder token="{{ placeholder_token }}">
+    <js-placeholder token="{{ placeholder_token }}">
+    <style>
+      :root {
+        --radius: 0.875rem;
+        --background: oklch(0.985 0.005 270);
+        --foreground: oklch(0.18 0.04 270);
+        --card: oklch(1 0 0);
+        --card-foreground: oklch(0.18 0.04 270);
+        --primary: oklch(0.52 0.22 285);
+        --primary-foreground: oklch(0.99 0.005 270);
+        --primary-glow: oklch(0.68 0.20 295);
+        --muted: oklch(0.96 0.012 270);
+        --muted-foreground: oklch(0.50 0.03 270);
+        --accent: oklch(0.92 0.06 295);
+        --accent-foreground: oklch(0.28 0.10 290);
+        --border: oklch(0.91 0.015 270);
+        --gradient-primary: linear-gradient(135deg, oklch(0.52 0.22 285), oklch(0.68 0.20 320));
+        --gradient-hero: radial-gradient(ellipse at top, oklch(0.92 0.08 295 / 0.6), transparent 60%);
+        --shadow-card: 0 1px 3px oklch(0.18 0.04 270 / 0.04), 0 8px 24px -8px oklch(0.18 0.04 270 / 0.08);
+        --shadow-elegant: 0 10px 40px -12px oklch(0.52 0.22 285 / 0.25);
+        --shadow-glow: 0 0 0 1px oklch(0.52 0.22 285 / 0.1), 0 8px 30px -6px oklch(0.52 0.22 285 / 0.35);
+      }
+      body {
+        background-color: var(--background);
+        color: var(--foreground);
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+    </style>
+  </head>
+  <body{{ attributes }}>
+    <a href="#main-content" class="sr-only focus:not-sr-only">{{ 'Skip to main content'|t }}</a>
+    {{ page_top }}
+    {{ page }}
+    {{ page_bottom }}
+    <js-bottom-placeholder token="{{ placeholder_token }}">
+  </body>
+</html>

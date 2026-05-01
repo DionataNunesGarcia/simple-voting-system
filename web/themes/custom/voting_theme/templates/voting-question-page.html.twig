@@ -1,0 +1,30 @@
+<script>
+	window.votingSettings = {
+		questionId: {{ question_id }},
+		baseUrl: ""
+	};
+</script>
+
+<main style="max-width:42rem;margin:0 auto;padding:2.5rem 1.5rem 5rem">
+	<a href="/vote" style="display:inline-flex;align-items:center;gap:.375rem;font-size:.875rem;font-weight:500;color:var(--color-muted);text-decoration:none;margin-bottom:1.5rem;transition:color .15s" onmouseover="this.style.color='#111'" onmouseout="this.style.color='var(--color-muted)'">
+		← Voltar
+	</a>
+
+	<header id="question-header" style="margin-bottom:2rem">
+		<div style="height:1.5rem;width:60%;background:#e5e7eb;border-radius:.5rem;animation:pulse 1.5s infinite"></div>
+		<div style="height:2.5rem;width:85%;background:#e5e7eb;border-radius:.5rem;margin-top:.75rem;animation:pulse 1.5s infinite"></div>
+	</header>
+
+	<div id="options-list" style="display:flex;flex-direction:column;gap:.75rem"></div>
+
+	<div id="vote-footer" style="margin-top:2rem;display:none;align-items:center;justify-content:space-between;gap:.75rem">
+		<p id="vote-hint" style="font-size:.875rem;color:var(--color-muted)">Selecione uma opção para votar.</p>
+		<button id="confirm-vote" disabled style="display:inline-flex;align-items:center;gap:.375rem;border-radius:999px;padding:.625rem 1.5rem;font-size:.875rem;font-weight:600;color:#fff;background:var(--gradient-primary);box-shadow:var(--shadow-elegant);border:none;cursor:pointer;transition:transform .15s,opacity .15s;opacity:.4" onclick="window.votingApp.confirmVote()">
+			Confirmar voto →
+		</button>
+	</div>
+
+	<div id="results-area" style="display:none;margin-top:2rem"></div>
+
+	<div id="question-error" style="display:none;color:#dc2626;margin-top:1rem;font-size:.9rem"></div>
+</main>
