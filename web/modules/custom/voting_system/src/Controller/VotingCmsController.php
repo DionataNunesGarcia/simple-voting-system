@@ -31,7 +31,7 @@ class VotingCmsController extends ControllerBase {
       '#theme'  => 'voting_list_page',
       '#cache'  => ['max-age' => 0],
       '#attached' => [
-        'library' => ['voting_system/cms_app'],
+        'library' => ['voting_theme/global'],
       ],
     ];
   }
@@ -68,7 +68,7 @@ class VotingCmsController extends ControllerBase {
       '#question_id'  => $question_id,
       '#cache'        => ['max-age' => 0, 'contexts' => ['user']],
       '#attached' => [
-        'library' => ['voting_system/cms_app'],
+        'library' => ['voting_theme/global'],
         'drupalSettings' => [
           'votingSystem' => [
             'questionId' => $question_id,

@@ -1,8 +1,6 @@
 global:
   js:
-    https://cdn.tailwindcss.com:
-      { type: external, attributes: { defer: false } }
-    js/voting_config.js: {}
+    https://cdn.tailwindcss.com: { type: external }
     js/voting.js: { attributes: { defer: true } }
   dependencies:
     - core/drupalSettings

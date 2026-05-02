@@ -9,17 +9,12 @@ use Drupal\Core\Cache\CacheTagsInvalidatorInterface;
 
 class VotingManager {
 
-  protected $entityTypeManager;
-  protected $currentUser;
-  protected $lock;
-  protected $cacheTagsInvalidator;
-
-  public function __construct(EntityTypeManagerInterface $entityTypeManager, AccountProxyInterface $currentUser, LockBackendInterface $lock, CacheTagsInvalidatorInterface $cacheTagsInvalidator) {
-    $this->entityTypeManager = $entityTypeManager;
-    $this->currentUser = $currentUser;
-    $this->lock = $lock;
-    $this->cacheTagsInvalidator = $cacheTagsInvalidator;
-  }
+  public function __construct(
+    protected EntityTypeManagerInterface $entityTypeManager,
+    protected AccountProxyInterface $currentUser,
+    protected LockBackendInterface $lock,
+    protected CacheTagsInvalidatorInterface $cacheTagsInvalidator,
+  ) {}
 
   public function registerVote($question_id, $option_id, int $uid, string $ip) {
 

@@ -13,31 +13,31 @@ use Drupal\Core\StringTranslation\TranslatableMarkup;
  * Defines the Voting Question entity.
  */
 #[ContentEntityType(
-  id: "voting_question",
-  label: new TranslatableMarkup("Voting Question"),
-  base_table: "voting_question",
-  admin_permission: "administer voting system",
+  id: 'voting_question',
+  label: new TranslatableMarkup('Voting Question'),
+  base_table: 'voting_question',
+  admin_permission: 'administer voting system',
   handlers: [
-    "access" => "Drupal\voting_system\Access\VotingAccessControlHandler",
-    "list_builder" => "Drupal\voting_system\VotingQuestionListBuilder",
-    "form" => [
-      "default" => "Drupal\voting_system\Form\VotingQuestionForm",
-      "add" => "Drupal\voting_system\Form\VotingQuestionForm",
-      "edit" => "Drupal\voting_system\Form\VotingQuestionForm",
-      "delete" => "Drupal\Core\Entity\ContentEntityDeleteForm",
+    'access' => 'Drupal\voting_system\Access\VotingAccessControlHandler',
+    'list_builder' => 'Drupal\voting_system\VotingQuestionListBuilder',
+    'form' => [
+      'default' => 'Drupal\voting_system\Form\VotingQuestionForm',
+      'add' => 'Drupal\voting_system\Form\VotingQuestionForm',
+      'edit' => 'Drupal\voting_system\Form\VotingQuestionForm',
+      'delete' => 'Drupal\Core\Entity\ContentEntityDeleteForm',
     ],
   ],
   links: [
-    "canonical" => "/admin/voting/question/{voting_question}",
-    "add-form" => "/admin/voting/question/add",
-    "edit-form" => "/admin/voting/question/{voting_question}/edit",
-    "delete-form" => "/admin/voting/question/{voting_question}/delete",
-    "collection" => "/admin/voting/questions",
+    'canonical' => '/admin/voting/question/{voting_question}',
+    'add-form' => '/admin/voting/question/add',
+    'edit-form' => '/admin/voting/question/{voting_question}/edit',
+    'delete-form' => '/admin/voting/question/{voting_question}/delete',
+    'collection' => '/admin/voting/questions',
   ],
   entity_keys: [
-    "id" => "id",
-    "uuid" => "uuid",
-    "label" => "title",
+    'id' => 'id',
+    'uuid' => 'uuid',
+    'label' => 'title',
   ]
 )]
 class VotingQuestion extends ContentEntityBase {
