@@ -12,16 +12,16 @@ use Drupal\Core\StringTranslation\TranslatableMarkup;
  * Defines the Voting Vote entity.
  */
 #[ContentEntityType(
-  id: "voting_vote",
-  label: new TranslatableMarkup("Voting Vote"),
-  base_table: "voting_vote",
-  admin_permission: "administer voting system",
+  id: 'voting_vote',
+  label: new TranslatableMarkup('Voting Vote'),
+  base_table: 'voting_vote',
+  admin_permission: 'administer voting system',
   constraints: [
-    "VotingVoteUnique" => [],
+    'VotingVoteUnique' => [],
   ],
   entity_keys: [
-    "id" => "id",
-    "uuid" => "uuid",
+    'id' => 'id',
+    'uuid' => 'uuid',
   ]
 )]
 class VotingVote extends ContentEntityBase {
