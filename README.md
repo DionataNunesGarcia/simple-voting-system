@@ -88,7 +88,8 @@ The application provides open endpoints for querying and dynamically inserting v
   ```
 - **Description:** Computes a vote for an option of a specific question.
 - **Failure Validations:**
-  - `400 Bad Request` — If the payload is invalid or the user/IP has already voted on this question.
+  - `400 Bad Request` — If the payload is invalid.
+  - `409 Conflict` — If the user/IP has already voted on this question.
   - `403 Forbidden` — If the voting system is disabled in the global configuration (`voting_system.settings`).
 
 ### 4. Fetch Results
@@ -114,3 +115,11 @@ To facilitate practical testing and understanding of the API, we provide an offi
 2. In the top left menu, click **Import**.
 3. Drag and drop the json file located in the path above, or browse for it via the file explorer.
 4. You will have a new folder named `Voting System API` with all `GET` and `POST` requests configured against the base url `https://simple-voting-system.lndo.site/`.
+
+---
+
+## 🧪 Running Tests
+
+```bash
+lando phpunit web/modules/custom/voting_system/tests
+```

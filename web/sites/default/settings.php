@@ -4,7 +4,7 @@
 
 $databases = [];
 $settings['config_sync_directory'] = '../config/default';
-$settings['hash_salt'] = '';
+$settings['hash_salt'] = 'change_me';
 $settings['update_free_access'] = FALSE;
 $settings['container_yamls'][] = $app_root . '/' . $site_path . '/services.yml';
 $settings['trusted_host_patterns'] = [
