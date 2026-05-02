@@ -2,7 +2,7 @@ name: "Voting Theme"
 type: theme
 description: "Custom theme for the voting system."
 core_version_requirement: ^11
-base theme: false
+base theme: gin
 
 libraries:
   - voting_theme/global
