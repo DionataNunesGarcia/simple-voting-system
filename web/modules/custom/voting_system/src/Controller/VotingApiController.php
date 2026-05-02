@@ -21,7 +21,9 @@ class VotingApiController extends ControllerBase {
     protected VotingValidator $validator,
     protected VotingResultsRepository $repository,
     protected VotingApiNormalizer $normalizer,
-    protected Connection $database
+    protected Connection $database,
+    protected FloodInterface $flood,
+    protected LoggerChannelFactoryInterface $logger,
   ) {}
 
   public static function create(ContainerInterface $container) {
@@ -122,11 +124,10 @@ class VotingApiController extends ControllerBase {
     $option_id = $data['option_id'];
 
     $client_ip = $request->getClientIp();
-    $flood = \Drupal::flood();
 
-    // Flood control: Limite de 5 tentativas por IP a cada 1 minuto (60 segundos).
-    if (!$flood->isAllowed('voting_system.vote', 5, 60, $client_ip)) {
-      \Drupal::logger('voting_system')->warning('Flood control bloqueou múltiplas tentativas de voto do IP @ip.', [
+    // Flood control: Limit of 5 attempts per IP every 1 minute (60 seconds).
+    if (!$this->flood->isAllowed('voting_system.vote', 5, 60, $client_ip)) {
+      $this->logger->warning('Flood control bloqueou múltiplas tentativas de voto do IP @ip.', [
         '@ip' => $client_ip,
       ]);
       return new JsonResponse([
@@ -170,17 +171,17 @@ class VotingApiController extends ControllerBase {
       );
       
       // Register action in Flood Control
-      $flood->register('voting_system.vote', 60, $client_ip);
+      $this->flood->register('voting_system.vote', 60, $client_ip);
 
       // Success log
-      \Drupal::logger('voting_system')->info('Voto registrado com sucesso na pergunta @q pelo IP @ip.', [
+      $this->logger->info('Voto registrado com sucesso na pergunta @q pelo IP @ip.', [
         '@q' => $question_id,
         '@ip' => $client_ip,
       ]);
 
     } catch (\Exception $e) {
-      // Log estruturado de erro
-      \Drupal::logger('voting_system')->error('Falha crítica ao registrar voto: @msg', [
+      // Structured error log
+      $this->logger->error('Falha crítica ao registrar voto: @msg', [
         '@msg' => $e->getMessage()
       ]);
       
