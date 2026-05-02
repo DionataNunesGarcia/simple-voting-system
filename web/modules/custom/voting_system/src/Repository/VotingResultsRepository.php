@@ -38,6 +38,7 @@ class VotingResultsRepository {
     $query->fields('vv', ['option_id']);
     $query->condition('vv.question_id', $question_id);
     $query->addExpression('COUNT(vv.option_id)', 'total');
+    $query->orderBy('total', 'DESC');
     $query->groupBy('vv.option_id');
 
     $db_results = $query->execute()->fetchAll();

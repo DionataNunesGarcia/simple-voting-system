@@ -12,6 +12,7 @@ use Drupal\voting_system\Service\VotingManager;
 use Drupal\voting_system\Service\VotingValidator;
 use Drupal\voting_system\Repository\VotingResultsRepository;
 use Drupal\voting_system\Normalizer\VotingApiNormalizer;
+use Drupal\Core\Database\Connection;
 
 class VotingApiController extends ControllerBase {
 
@@ -19,7 +20,8 @@ class VotingApiController extends ControllerBase {
     protected VotingManager $manager,
     protected VotingValidator $validator,
     protected VotingResultsRepository $repository,
-    protected VotingApiNormalizer $normalizer
+    protected VotingApiNormalizer $normalizer,
+    protected Connection $database
   ) {}
 
   public static function create(ContainerInterface $container) {
@@ -27,7 +29,8 @@ class VotingApiController extends ControllerBase {
       $container->get('voting_system.manager'),
       $container->get('voting_system.validator'),
       $container->get('voting_system.repository.results'),
-      $container->get('voting_system.normalizer.api')
+      $container->get('voting_system.normalizer.api'),
+      $container->get('database')
     );
   }
 
@@ -38,9 +41,13 @@ class VotingApiController extends ControllerBase {
     $cache_metadata = new CacheableMetadata();
     $cache_metadata->addCacheTags(['voting_question_list', 'voting_option_list']);
 
-    $options_count_map = [];
+    $query = $this->database->select('voting_option', 'vo');
+    $query->fields('vo', ['question_id']);
+    $query->groupBy('vo.question_id');
+    $query->addExpression('COUNT(*)', 'total');
+    $options_count_map = $query->execute()->fetchAllKeyed();
+
     foreach ($questions as $question) {
-      $options_count_map[$question->id()] = count($this->entityTypeManager()->getStorage('voting_option')->loadByProperties(['question_id' => $question->id()]));
       $cache_metadata->addCacheableDependency($question);
     }
 
@@ -142,7 +149,7 @@ class VotingApiController extends ControllerBase {
       return new JsonResponse([
         'status' => 'error',
         'message' => 'You have already voted for this question'
-      ], 400);
+      ], 409);
     }
 
     // Validate if the option actually belongs to the question!
@@ -162,10 +169,10 @@ class VotingApiController extends ControllerBase {
         $client_ip
       );
       
-      // Registra a ação no Flood Control
+      // Register action in Flood Control
       $flood->register('voting_system.vote', 60, $client_ip);
 
-      // Log de sucesso
+      // Success log
       \Drupal::logger('voting_system')->info('Voto registrado com sucesso na pergunta @q pelo IP @ip.', [
         '@q' => $question_id,
         '@ip' => $client_ip,
